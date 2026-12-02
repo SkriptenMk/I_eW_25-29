@@ -206,7 +206,7 @@ einzelnen Datenpaketen steht, zeigt er nicht. Dafür gibt es
 des eigenen Computers gehen, und zeigt für jedes Paket die Header aller
 Schichten an.
 
-::: {.callout-note}
+::: {.callout-note collapse="true"}
 ## Wireshark unter Windows installieren
 
 1. Öffnen Sie die Seite <https://www.wireshark.org/download.html>.
@@ -245,7 +245,7 @@ eigenen Geräts und nur für die folgende Übung auf. Fremden
 Datenverkehr mitzuschneiden, ist nicht erlaubt.
 :::
 
-::: {.callout-note}
+::: {.callout-note collapse="true"}
 ## Das Wireshark-Fenster
 
 Sobald eine Aufzeichnung läuft, ist das Fenster von oben nach unten in
