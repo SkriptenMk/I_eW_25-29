@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <rect width="760" height="420" fill="#ffffff"/>
+
+  <!-- Spaltentitel -->
+  <g font-weight="bold" font-size="17" text-anchor="middle" fill="#222">
+    <text x="160" y="32">OSI-Modell</text>
+    <text x="420" y="32">TCP/IP-Modell</text>
+    <text x="640" y="32">Beispiele</text>
+  </g>
+
+  <!-- OSI-Schichten (je 48 px hoch, ab y=50) -->
+  <g stroke-width="1.5">
+    <rect x="20" y="50"  width="280" height="48" fill="#dbe9f6" stroke="#4a7ab0"/>
+    <rect x="20" y="98"  width="280" height="48" fill="#dbe9f6" stroke="#4a7ab0"/>
+    <rect x="20" y="146" width="280" height="48" fill="#dbe9f6" stroke="#4a7ab0"/>
+    <rect x="20" y="194" width="280" height="48" fill="#dff0d8" stroke="#4f8a3c"/>
+    <rect x="20" y="242" width="280" height="48" fill="#fcefd4" stroke="#b8862b"/>
+    <rect x="20" y="290" width="280" height="48" fill="#f3dde3" stroke="#a34d67"/>
+    <rect x="20" y="338" width="280" height="48" fill="#f3dde3" stroke="#a34d67"/>
+  </g>
+  <g fill="#222">
+    <text x="36" y="79" font-weight="bold">7</text><text x="62" y="79">Anwendung</text>
+    <text x="36" y="127" font-weight="bold">6</text><text x="62" y="127">Darstellung</text>
+    <text x="36" y="175" font-weight="bold">5</text><text x="62" y="175">Sitzung</text>
+    <text x="36" y="223" font-weight="bold">4</text><text x="62" y="223">Transport</text>
+    <text x="36" y="271" font-weight="bold">3</text><text x="62" y="271">Vermittlung</text>
+    <text x="36" y="319" font-weight="bold">2</text><text x="62" y="319">Sicherung</text>
+    <text x="36" y="367" font-weight="bold">1</text><text x="62" y="367">Bitübertragung</text>
+  </g>
+
+  <!-- TCP/IP-Schichten -->
+  <g stroke-width="1.5">
+    <rect x="320" y="50"  width="200" height="144" fill="#dbe9f6" stroke="#4a7ab0"/>
+    <rect x="320" y="194" width="200" height="48"  fill="#dff0d8" stroke="#4f8a3c"/>
+    <rect x="320" y="242" width="200" height="48"  fill="#fcefd4" stroke="#b8862b"/>
+    <rect x="320" y="290" width="200" height="96"  fill="#f3dde3" stroke="#a34d67"/>
+  </g>
+  <g fill="#222" text-anchor="middle" font-weight="bold">
+    <text x="420" y="127">Anwendung</text>
+    <text x="420" y="223">Transport</text>
+    <text x="420" y="271">Internet</text>
+    <text x="420" y="343">Netzzugang</text>
+  </g>
+
+  <!-- Beispiele -->
+  <g fill="#444" text-anchor="middle">
+    <text x="640" y="127">HTTP, HTTPS, DNS</text>
+    <text x="640" y="223">TCP, UDP</text>
+    <text x="640" y="271">IP</text>
+    <text x="640" y="343">Ethernet, WLAN</text>
+  </g>
+
+  <!-- Hilfslinien zu den Beispielen -->
+  <g stroke="#999" stroke-dasharray="4 4">
+    <line x1="520" y1="122" x2="560" y2="122"/>
+    <line x1="520" y1="218" x2="580" y2="218"/>
+    <line x1="520" y1="266" x2="620" y2="266"/>
+    <line x1="520" y1="338" x2="575" y2="338"/>
+  </g>
+
+  <text x="380" y="410" text-anchor="middle" font-size="12" fill="#666">Gleiche Farben kennzeichnen einander entsprechende Schichten.</text>
+</svg>
