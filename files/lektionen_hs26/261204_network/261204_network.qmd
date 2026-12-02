@@ -1,0 +1,383 @@
+# Computernetzwerke {#sec-netzwerke}
+
+Wenn wir heute einen Computer einschalten, erwarten wir, dass er online
+-\ d.h. mit einem Netzwerk verbunden, ist. Für viele alltägliche
+Arbeiten am Computer ist das gar eine Voraussetzung. Unter diesem
+Gesichtspunkt lohnt es sich, sich einen Überblick darüber zu
+verschaffen, welche Programme im aktuellen Zustand des Computers gerade
+auf ein externes Computernetzwerk zugreifen.
+
+## Der Ressourcenmonitor
+
+Windows bringt mit dem *Ressourcenmonitor* ein Werkzeug mit, das zeigt,
+welche Programme gerade mit welchen anderen Computern verbunden sind.
+Der Ressourcenmonitor lässt sich auf verschiedene Arten starten:
+
+- **Über die Suche:** Drücken Sie die Windows-Taste, tippen Sie
+  `Ressourcenmonitor` ein und bestätigen Sie mit der Eingabetaste.
+- **Über das Ausführen-Fenster:** Drücken Sie die Tastenkombination
+  `Windows` + `R`, geben Sie `resmon` ein und bestätigen Sie mit
+  `OK`.
+- **Über den Task-Manager:** Öffnen Sie den Task-Manager mit
+  `Ctrl` + `Shift` + `Esc`, wechseln Sie in das Register *Leistung*
+  und klicken Sie auf *Ressourcenmonitor öffnen*.
+
+### Das Register Netzwerk
+
+Nach dem Start wechseln Sie in das Register **Netzwerk**. Das Fenster
+ist in zwei Teile gegliedert:
+
+- **Links** stehen vier Bereiche mit Tabellen. Jeder Bereich lässt sich
+  über den Pfeil in seiner Titelleiste auf- und zuklappen. In der
+  Titelleiste selbst steht jeweils eine kurze Zusammenfassung.
+- **Rechts** zeigen Diagramme den Verlauf der Netzwerkauslastung und
+  der Anzahl TCP-Verbindungen über die letzte Minute.
+
+In allen vier Tabellen stehen in den ersten beiden Spalten dieselben
+Angaben:
+
+- **Abbild** ist der Name der Programmdatei, z.B. `msedge.exe`.
+- **PID** (*Process ID*) ist die Nummer, unter der Windows einen
+  laufenden Prozess führt. Läuft ein Programm mehrfach, haben die
+  Einträge denselben Namen, aber unterschiedliche PIDs.
+
+Die vier Bereiche unterscheiden sich in den weiteren Spalten:
+
+**Prozesse mit Netzwerkaktivität** listet alle Programme auf, die
+gerade Daten über das Netzwerk senden oder empfangen. Die Spalten
+*Senden*, *Empfangen* und *Gesamt* geben die Datenmenge in Bytes pro
+Sekunde an, gemittelt über die letzte Minute.
+
+**Netzwerkaktivität** zeigt in der Spalte *Adresse*, mit welchen
+anderen Computern ein Programm Daten austauscht. Je nachdem steht dort
+ein Name wie `www.example.com` oder eine IP-Adresse. Die Spalten
+*Senden*, *Empfangen* und *Gesamt* geben die Datenmenge pro
+Gegenstelle an.
+
+**TCP-Verbindungen** zeigt die bestehenden Verbindungen im Detail:
+
+- *Lokale Adresse* und *Lokaler Port* beschreiben das Ende der
+  Verbindung auf dem eigenen Computer.
+- *Remoteadresse* und *Remoteport* beschreiben das Ende der Verbindung
+  auf dem anderen Computer.
+- *Paketverlust (%)* gibt an, wie viele Datenpakete unterwegs verloren
+  gegangen sind.
+- *Latenz (ms)* gibt an, wie lange ein Paket bis zur Gegenstelle und
+  zurück braucht.
+
+**Abhörende Ports** zeigt, welche Programme auf eingehende
+Verbindungen warten. Die Spalten *Adresse*, *Port* und *Protokoll*
+geben an, wo und wie ein Programm erreichbar ist. Die Spalte
+*Firewallstatus* zeigt, ob die Windows-Firewall Verbindungen zu diesem
+Port zulässt.
+
+### Die Anzeige filtern
+
+Wenn Sie in der Tabelle *Prozesse mit Netzwerkaktivität* das Kästchen
+vor einem Programm anklicken, zeigen die übrigen Bereiche nur noch die
+Angaben zu diesem Programm an. Ein Klick auf eine Spaltenüberschrift
+sortiert die Tabelle nach dieser Spalte.
+
+## Vom Browser zum Schichtenmodell
+
+### Beobachten
+
+Haken Sie im Ressourcenmonitor in der Liste *Prozesse mit
+Netzwerkaktivität* alle Einträge `msedge.exe` an. Öffnen Sie nun in
+Edge eine neue Website und beobachten Sie, was sich in den Bereichen
+*Netzwerkaktivität* und *TCP-Verbindungen* verändert. Schliessen Sie
+den Tab anschliessend wieder.
+
+Dabei fällt einiges auf:
+
+- Edge erscheint mehrfach in der Liste, denn jeder Tab und jede
+  Erweiterung läuft als eigener Prozess.
+- Schon für eine einzige Website baut Edge Verbindungen zu vielen
+  verschiedenen Adressen auf.
+- Der Remoteport ist fast immer 443, während die lokalen Ports ständig
+  wechseln.
+- Wenn der Tab geschlossen wird, verschwinden die Verbindungen nach
+  kurzer Zeit wieder.
+
+### Fragen stellen
+
+Jede dieser Angaben wirft eine eigene Frage auf:
+
+| Beobachtung | Frage |
+|---|---|
+| Programm `msedge.exe` und Name der Gegenstelle | Was will das Programm, und wie wird aus einem Namen eine Adresse? |
+| Lokaler Port und Remoteport | Wie weiss der Computer, welcher Tab welche Antwort erhalten soll? |
+| Remoteadresse | Wie findet ein Paket den Weg zu dieser Adresse? |
+| *nicht sichtbar* | Wie gelangt ein Paket überhaupt vom Computer bis zum Router? |
+
+Einigen dieser Fragen können Sie mit Befehlen in der Eingabeaufforderung
+nachgehen:
+
+- `nslookup www.example.com` zeigt, welche Adresse zu einem Namen
+  gehört.
+- `tracert www.example.com` zeigt die Stationen, über die ein Paket zu
+  seinem Ziel gelangt.
+- `ipconfig /all` zeigt die Adressen des eigenen Computers, darunter
+  die physische Adresse (MAC-Adresse) der Netzwerkkarte.
+- `arp -a` zeigt, welche MAC-Adressen der Computer im lokalen Netz
+  kennt.
+
+Vergleichen Sie die Ausgabe von `arp -a` mit dem Standardgateway aus
+`ipconfig /all`. Sie werden feststellen, dass der Computer ein Paket
+für einen Webserver nicht direkt an diesen schickt, sondern an den
+eigenen Router. Der Computer kennt nur die nächste Etappe des Wegs.
+
+### Ordnen
+
+Die vier Fragen unterscheiden sich darin, wie weit die jeweilige
+Adresse reicht:
+
+- Der **Port** bezeichnet ein Programm auf einem Computer.
+- Die **IP-Adresse** bezeichnet einen Computer im Internet.
+- Die **MAC-Adresse** bezeichnet ein Gerät im lokalen Netz.
+
+Legt man die Fragen in dieser Reihenfolge übereinander, erhält man ein
+**Schichtenmodell**. Ein Schichtenmodell zerlegt die komplexe Aufgabe,
+Daten von einem Programm auf einem Computer zu einem Programm auf einem
+anderen Computer zu übertragen, in überschaubare Teilaufgaben. Jede
+Teilaufgabe wird von einer eigenen Schicht übernommen. Dabei gelten
+folgende Grundsätze:
+
+- Jede Schicht löst eine klar abgegrenzte Teilaufgabe.
+- Jede Schicht nutzt nur die Dienste der direkt darunterliegenden
+  Schicht und stellt ihre eigenen Dienste nur der direkt
+  darüberliegenden Schicht zur Verfügung. Wie die untere Schicht ihre
+  Aufgabe erledigt, muss die obere nicht wissen.
+- Auf Sender und Empfänger verständigen sich jeweils die gleichen
+  Schichten miteinander. Die Regeln, nach denen das geschieht, heissen
+  **Protokolle**. Jede Schicht hat ihre eigenen Protokolle.
+- Weil die Schichten nur über klar festgelegte Schnittstellen
+  zusammenarbeiten, lässt sich eine Schicht austauschen, ohne dass die
+  anderen angepasst werden müssen. Edge funktioniert beispielsweise
+  gleich, ob der Computer über ein Kabel oder über WLAN mit dem Netz
+  verbunden ist.
+
+Das Schichtenmodell, nach dem das Internet funktioniert, heisst
+**TCP/IP-Modell**. Es ist nach seinen beiden wichtigsten Protokollen
+benannt, dem *Transmission Control Protocol* (TCP) und dem *Internet
+Protocol* (IP). Das TCP/IP-Modell umfasst vier Schichten:
+
+| Schicht | Aufgabe | Beispiele |
+|---|---|---|
+| Anwendung | Was wird übertragen? | HTTP, HTTPS, DNS |
+| Transport | An welches Programm? | TCP, UDP, Ports |
+| Internet | An welchen Computer? | IP, IP-Adressen |
+| Netzzugang | An welches Gerät im lokalen Netz? | Ethernet, WLAN, MAC-Adressen |
+
+Beim Senden reicht jede Schicht die Daten an die darunterliegende
+weiter. Diese fügt ihre eigenen Angaben, insbesondere ihre Adresse, als
+*Header* hinzu. Man spricht von **Kapselung**. Beim Empfänger werden
+die Header in umgekehrter Reihenfolge wieder entfernt.
+
+Neben dem TCP/IP-Modell ist das **OSI-Modell** (*Open Systems
+Interconnection*) zur Beschreibung von Netzwerken verbreitet. Während das
+TCP/IP-Modell nachträglich aus den bereits funktionierenden Protokollen
+des Internets abgeleitet wurde, entwarf die Internationale Organisation
+für Normung (ISO) das OSI-Modell gleichzeitig und unabhängig davon am
+Reissbrett. Die dazu entwickelten Protokolle haben sich nicht
+durchgesetzt. Das Modell mit seinen sieben Schichten dient heute aber
+als gemeinsame Sprache, um Netzwerkprotokolle einzuordnen. Die
+Anwendungsschicht des TCP/IP-Modells entspricht den OSI-Schichten 5 bis
+7, die Netzzugangsschicht den OSI-Schichten 1 und 2.
+
+![Gegenüberstellung von OSI-Modell und TCP/IP-Modell](osi_tcpip.svg)
+
+### Eine Besonderheit
+
+Möglicherweise sehen Sie unter *TCP-Verbindungen* weniger Einträge
+für Edge als unter *Netzwerkaktivität*. Das liegt daran, dass Edge für
+viele Websites das Protokoll HTTP/3 verwendet. Dieses nutzt auf der
+Transportschicht nicht TCP, sondern UDP. Für die Anwendung ändert sich
+dadurch nichts. Genau das ist der Vorteil des Schichtenmodells: Eine
+Schicht lässt sich austauschen, ohne dass die anderen angepasst werden
+müssen.
+
+## Kapselung beobachten mit Wireshark
+
+Der Ressourcenmonitor zeigt, *welche* Verbindungen bestehen. Was in den
+einzelnen Datenpaketen steht, zeigt er nicht. Dafür gibt es
+*Paketanalyseprogramme*. Das bekannteste ist das freie Programm
+**Wireshark**. Es zeichnet die Pakete auf, die über die Netzwerkkarte
+des eigenen Computers gehen, und zeigt für jedes Paket die Header aller
+Schichten an.
+
+::: {.callout-note collapse="true"}
+## Wireshark unter Windows installieren
+
+1. Öffnen Sie die Seite <https://www.wireshark.org/download.html>.
+2. Laden Sie unter *Stable Release* den **Windows x64 Installer**
+   herunter. Falls Ihr Gerät einen ARM-Prozessor hat (z.B. Snapdragon),
+   wählen Sie den **Windows Arm64 Installer**. Welchen Prozessor Ihr
+   Gerät hat, sehen Sie unter *Einstellungen → System → Info →
+   Systemtyp*.
+3. Starten Sie die heruntergeladene Datei und bestätigen Sie die
+   Rückfrage der Benutzerkontensteuerung mit *Ja*.
+4. Klicken Sie sich mit *Next* durch das Installationsprogramm und
+   übernehmen Sie die vorgeschlagenen Einstellungen.
+5. Achten Sie darauf, dass auf der Seite *Packet Capture* das Kästchen
+   **Install Npcap** angekreuzt ist. Npcap ist der Treiber, über den
+   Wireshark die Pakete von der Netzwerkkarte abgreift. Ohne Npcap
+   kann Wireshark nichts aufzeichnen. Das Kästchen *Install USBPcap*
+   brauchen Sie nicht.
+6. Während der Installation startet das Installationsprogramm von
+   Npcap in einem eigenen Fenster. Übernehmen Sie auch dort die
+   vorgeschlagenen Einstellungen. Das Kästchen *Restrict Npcap driver's
+   access to Administrators only* darf **nicht** angekreuzt sein.
+7. Schliessen Sie beide Installationsprogramme mit *Finish*.
+
+Starten Sie Wireshark anschliessend über das Startmenü. Auf der
+Startseite sehen Sie eine Liste der Netzwerkschnittstellen. Neben der
+Schnittstelle, über die Ihr Computer gerade mit dem Netz verbunden ist,
+zeigt eine kleine Kurve den laufenden Datenverkehr an. Meistens heisst
+sie *WLAN* oder *Wi-Fi*.
+:::
+
+::: {.callout-warning}
+## Nur den eigenen Datenverkehr aufzeichnen
+
+Zeichnen Sie mit Wireshark ausschliesslich den Datenverkehr Ihres
+eigenen Geräts und nur für die folgende Übung auf. Fremden
+Datenverkehr mitzuschneiden, ist nicht erlaubt.
+:::
+
+::: {.callout-note collapse="true"}
+## Das Wireshark-Fenster
+
+Sobald eine Aufzeichnung läuft, ist das Fenster von oben nach unten in
+folgende Bereiche gegliedert:
+
+1. **Symbolleiste:** Die blaue Haifischflosse startet eine
+   Aufzeichnung, das rote Quadrat beendet sie, die grüne Flosse
+   startet sie neu.
+2. **Filterzeile** (*Apply a display filter*): Hier können Sie
+   festlegen, welche der aufgezeichneten Pakete angezeigt werden. Ein
+   grüner Hintergrund bedeutet, dass der Filter gültig ist, ein roter,
+   dass er einen Fehler enthält. Der Filter blendet Pakete nur aus,
+   gelöscht wird nichts.
+3. **Paketliste:** Jede Zeile ist ein Paket. Die Spalten zeigen die
+   laufende Nummer (*No.*), den Zeitpunkt seit Beginn der Aufzeichnung
+   (*Time*), Absender (*Source*) und Ziel (*Destination*), das
+   Protokoll der obersten erkannten Schicht (*Protocol*), die Grösse in
+   Bytes (*Length*) und eine Kurzbeschreibung (*Info*). Die Farben der
+   Zeilen kennzeichnen verschiedene Arten von Verkehr.
+4. **Paketdetails:** Hier wird das in der Paketliste ausgewählte Paket
+   Schicht für Schicht aufgeschlüsselt. Jede Zeile entspricht dem
+   Header einer Schicht und lässt sich mit dem Pfeil am linken Rand
+   aufklappen.
+5. **Paketbytes:** Hier steht das Paket so, wie es tatsächlich
+   übertragen wurde: links als Hexadezimalzahlen, rechts als Zeichen,
+   soweit diese lesbar sind. Wenn Sie in den Paketdetails eine Zeile
+   anklicken, werden die zugehörigen Bytes hervorgehoben.
+6. **Statusleiste:** Ganz unten steht, wie viele Pakete aufgezeichnet
+   wurden (*Packets*) und wie viele davon der Filter anzeigt
+   (*Displayed*).
+
+Die Bereiche 4 und 5 zeigen dasselbe Paket auf zwei Arten: einmal
+gegliedert nach Schichten, einmal als Folge von Bytes. Klicken Sie
+nacheinander die Zeilen in den Paketdetails an. Sie sehen, dass die
+Header der einzelnen Schichten im Paket hintereinander stehen, der
+Header der untersten Schicht zuerst.
+:::
+
+::: {.callout-note}
+## Adressen erkennen
+
+In den folgenden Schritten vergleichen Sie Adressen aus der
+Eingabeaufforderung mit Adressen in Wireshark. Dabei begegnen Ihnen
+drei Arten von Adressen, die sich an ihrer Schreibweise unterscheiden
+lassen:
+
+| Adresse | Schreibweise | Beispiel |
+|---|---|---|
+| IPv4-Adresse | vier Dezimalzahlen von 0 bis 255, getrennt durch Punkte | `192.168.1.23` |
+| IPv6-Adresse | bis zu acht Gruppen von Hexadezimalziffern, getrennt durch Doppelpunkte; `::` kürzt Gruppen aus Nullen ab | `fe80::1c2d:3e4f:5a6b:7c8d` |
+| MAC-Adresse | sechs Paare von Hexadezimalziffern | `A4-5E-60-1B-2C-3D` |
+
+Achten Sie auf folgende Besonderheiten:
+
+- **Gleiche MAC-Adresse, andere Schreibweise:** Windows trennt die
+  Paare einer MAC-Adresse mit Bindestrichen und schreibt sie gross
+  (`A4-5E-60-1B-2C-3D`). Wireshark trennt sie mit Doppelpunkten und
+  schreibt sie klein (`a4:5e:60:1b:2c:3d`).
+- **Herstellername statt Zahlen:** Die ersten drei Paare einer
+  MAC-Adresse bezeichnen den Hersteller der Netzwerkkarte. Wireshark
+  ersetzt sie deshalb standardmässig durch einen Namen, z.B.
+  `Apple_1b:2c:3d`. Schalten Sie das unter *View → Name Resolution →
+  Resolve Physical Addresses* aus, damit Wireshark nur Zahlen anzeigt.
+- **Der richtige Adapter:** `ipconfig /all` listet oft mehrere Adapter
+  auf, z.B. auch für VPN, Bluetooth oder virtuelle Maschinen. Der
+  Adapter, über den Ihr Computer mit dem Netz verbunden ist, ist
+  derjenige, bei dem unter *Standardgateway* eine Adresse steht.
+- **Mehrere IPv6-Adressen:** Ein Adapter hat oft mehrere
+  IPv6-Adressen. Für diese Übung genügt die IPv4-Adresse.
+:::
+
+### Eine DNS-Anfrage aufzeichnen
+
+Als Beobachtungsgegenstand dient die Frage, unter welcher IP-Adresse
+die Website der Schule erreichbar ist. Um diese Frage zu beantworten,
+schickt der Computer eine Anfrage an einen DNS-Server. Diese Anfrage
+besteht nur aus wenigen kleinen Paketen und ist nicht verschlüsselt.
+Darum lassen sich an ihr alle Schichten gut beobachten.
+
+1. Öffnen Sie die Eingabeaufforderung und geben Sie `ipconfig /all`
+   ein. Notieren Sie für die Schnittstelle, über die Sie mit dem Netz
+   verbunden sind:
+   - die *Physische Adresse* (MAC-Adresse),
+   - die *IPv4-Adresse*,
+   - das *Standardgateway*,
+   - die *DNS-Server*.
+2. Geben Sie `arp -a` ein und suchen Sie die MAC-Adresse, die zur
+   Adresse des Standardgateways gehört. Notieren Sie sie ebenfalls.
+3. Doppelklicken Sie in Wireshark auf die aktive Schnittstelle. Die
+   Aufzeichnung beginnt sofort.
+4. Geben Sie in der Eingabeaufforderung `nslookup www.kbw.ch` ein.
+5. Beenden Sie die Aufzeichnung in Wireshark mit dem roten Quadrat in
+   der Symbolleiste.
+6. Geben Sie in der Filterzeile oberhalb der Paketliste
+   `dns.qry.name == "www.kbw.ch"` ein und bestätigen Sie mit der
+   Eingabetaste. Nun sind nur noch die Anfragen und Antworten zu
+   `www.kbw.ch` zu sehen.
+
+### Die Pakete untersuchen
+
+Klicken Sie in der Paketliste auf ein Paket, in dessen Spalte *Info*
+`Standard query` und `A www.kbw.ch` steht. Im mittleren Bereich des
+Fensters zeigt Wireshark nun den Aufbau dieses Pakets. Jede Zeile
+lässt sich mit dem Pfeil am linken Rand aufklappen:
+
+| Zeile in Wireshark | Schicht |
+|---|---|
+| Frame | das Paket als Ganzes |
+| Ethernet II | ? |
+| Internet Protocol Version 4 | ? |
+| User Datagram Protocol | ? |
+| Domain Name System (query) | ? |
+
+**Aufgaben**
+
+1. Ordnen Sie jeder Zeile die passende Schicht des TCP/IP-Modells zu.
+2. Klappen Sie die Zeilen *Ethernet II*, *Internet Protocol Version 4*
+   und *User Datagram Protocol* auf. Notieren Sie jeweils die Absender-
+   und die Zieladresse (*Source* und *Destination*) bzw. den Absender-
+   und den Zielport (*Source Port* und *Destination Port*).
+3. Vergleichen Sie diese Adressen mit Ihren Notizen aus `ipconfig /all`
+   und `arp -a`. An welches Gerät ist das Paket auf der
+   Netzzugangsschicht adressiert, an welches auf der Internetschicht?
+4. Wählen Sie nun das Antwortpaket aus, in dessen Spalte *Info*
+   `Standard query response` steht. Klappen Sie die Zeile *Domain Name
+   System (response)* und darin den Eintrag *Answers* auf. Unter welcher
+   IP-Adresse ist `www.kbw.ch` erreichbar?
+5. Erklären Sie mit Hilfe Ihrer Beobachtungen, was mit *Kapselung*
+   gemeint ist.
+
+Möglicherweise sehen Sie mehr als eine Anfrage, z.B. eine mit `A` für
+die IPv4-Adresse und eine mit `AAAA` für die IPv6-Adresse. Falls Ihr
+Computer den DNS-Server über IPv6 anspricht, steht in der Paketliste
+*Internet Protocol Version 6* statt *Version 4*. An der Gliederung des
+Pakets ändert das nichts.
