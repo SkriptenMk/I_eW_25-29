@@ -4,7 +4,13 @@
 
 # ── Quarto ──────────────────────────────────────────────
 # gerendertes Output-Verzeichnis
+# (wird von der GitHub Action gerendert und als Pages-Artefakt
+# veröffentlicht, muss also nicht versioniert werden)
 /_book/
+/docs/
+# Nebenprodukte beim Rendern einzelner Dateien
+**/*_files/libs/
+**/*_files/figure-*/
 # Quarto-interner Cache/Metadaten
 /.quarto/
 # temporäre Notebook-Kopien beim Rendern
