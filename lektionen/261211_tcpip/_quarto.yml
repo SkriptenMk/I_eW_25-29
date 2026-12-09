@@ -1,0 +1,44 @@
+project:
+  type: default
+
+lang: de-CH
+
+callout-appearance: simple
+callout-icon: true
+
+format:
+  pdf:
+    documentclass: scrartcl
+    papersize: a4
+    fontsize: 10pt
+    classoption:
+      - "DIV=13"
+      - "parskip=half"
+      - "headings=small"
+    number-sections: false
+    toc: false
+    pdf-engine: lualatex
+    mainfont: "Latin Modern Roman"
+    sansfont: "Latin Modern Sans"
+    monofont: "DejaVu Sans Mono"
+    monofontoptions:
+      - Scale=0.85
+    header-includes: |
+      \KOMAoption{captions}{tableheading}
+      \usepackage{booktabs}
+      \usepackage{longtable}
+      \usepackage{array}
+      \usepackage{xcolor}
+      \usepackage{float}
+      \usepackage{fvextra}
+      \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+      \renewcommand{\arraystretch}{1.3}
+      \RedeclareSectionCommand[beforeskip=1.2ex plus 0.4ex minus 0.2ex, afterskip=0.5ex]{section}
+      \RedeclareSectionCommand[beforeskip=1.0ex plus 0.3ex minus 0.2ex, afterskip=0.3ex]{subsection}
+    block-headings: true
+    code-line-numbers: false
+    code-block-bg: "#f8f8f8"
+    code-block-border-left: false
+    colorlinks: true
+    linkcolor: "blue!70!black"
+    urlcolor: "blue!70!black"

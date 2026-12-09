@@ -1,0 +1,136 @@
+---
+title: "Auswertung und Theorie-Sicherung (2. Lektion)"
+subtitle: "Begleitunterlage für die Lehrperson zum Beobachtungsauftrag vom 11. Dezember 2026"
+author: "Jacques Mock Schindler"
+date: 2026-12-11
+date-format: "D. MMMM YYYY"
+---
+
+## Ablaufvorschlag für die 2. Lektion (45 Minuten)
+
+Da die Klasse in der ersten Lektion selbstständig an den drei Wireshark-Experimenten gearbeitet hat, lässt sich die zweite Lektion induktiv aufbauen: Jede theoretische Eigenschaft der Protokolle wird direkt an einer gemachten Beobachtung festgemacht.
+
+| Zeit | Phase | Inhalt / Leitfragen im Unterrichtsgespräch |
+|---|---|---|
+| **0–5 Min.** | **Ankommen & Stand klären** | Kurzer Rückblick: Welche Beobachtungen liefen problemlos, wo gab es Überraschungen (z.B. viele Pakete bei TCP, `TTL`-Werte, `TLSv1.3`)? |
+| **5–15 Min.** | **Schichten 1 & 2: Netzzugang & Internet** *(Beobachtung 1 + Zusatz)* | Warum hat `ping` weder TCP noch UDP? Unterschied Reichweite MAC-Adresse (nächste Etappe bis Router) vs. IP-Adresse (Ende-zu-Ende). Rolle von `TTL`: Router packen bis zur Internetschicht aus, ändern den IP-Header (`TTL - 1`) und verpacken das Paket in einen **neuen** Ethernet-Frame. |
+| **15–30 Min.** | **Schicht 3: Transport – UDP vs. TCP** *(Beobachtung 2)* | Gegenüberstellung an der Wandtafel: DNS/UDP (2 Pakete, verbindungslos, «Postkarte») vs. HTTP/TCP (~10 Pakete, verbindungsorientiert, Drei-Wege-Handschlag, Sequenznummern & Quittungen). Wann lohnt sich der Aufwand, wann schadet er? |
+| **30–42 Min.** | **Schicht 4 & Zusammenspiel: HTTP, HTTPS & Kapselung** *(Beobachtung 3)* | Klartext-Gefahr bei HTTP. Vergleichstabelle besprechen: Warum **müssen** MAC, IP und Ports unverschlüsselt bleiben? Warum musste für HTTPS weder WLAN noch IP noch TCP geändert werden (Schichtenunabhängigkeit)? Brücke zu RSA (Schlüsselaustausch im TLS-Handshake). |
+| **42–45 Min.** | **Abrundung / Ausblick** | Jedes Programm spricht über `(IP-Adresse, Port)` mit dem Netz – Ausblick auf eigene Netzwerkprogramme mit Python Sockets. |
+
+: {tbl-colwidths="[14,27,59]"}
+
+---
+
+## Erwartete Beobachtungen und Musterlösungen
+
+### Zu Beobachtung 1: `ping` und die Internetschicht
+
+1. **Vorhandene und fehlende Schichten:**
+   - Sichtbar in Wireshark: *Frame*, *Ethernet II* (**Netzzugang**), *Internet Protocol Version 4* (**Internet**) und *Internet Control Message Protocol* (**ICMP**, Hilfsprotokoll der Internetschicht).
+   - **Es fehlen:** Transportschicht (*TCP*/*UDP*) und Anwendungsschicht (*HTTP*/*DNS* usw.). Es braucht nicht jedes Paket alle vier Schichten.
+2. **Warum keine Ports?**
+   - Ports adressieren ein bestimmtes **Anwendungsprogramm** auf dem Zielrechner (z.B. Browser-Tab oder Webserver). `ping` will aber kein Anwendungsprogramm erreichen, sondern lediglich vom Betriebssystem (Netzwerk-Stack) des Zielcomputers wissen, ob dieser über das Netz erreichbar ist. Dafür genügt die IP-Adresse.
+3. **`Time to Live` (`TTL`):**
+   - **Beim Absenden (*request*):** Unter Windows standardmässig **`128`** (unter Linux/macOS meist `64`).
+   - **Beim Eintreffen (*reply*):** Je nach aktuellem Routing zu `www.example.com` (Akamai-CDN) typischerweise ein Wert um **`54` bis `59`**. Da Linux-/Webserver mit `TTL = 64` starten, hat das Antwortpaket unterwegs etwa $64 - 56 = 8$ Router passiert.
+   - **Zweck:** Verhindert, dass fehlgeleitete Pakete bei falsch konfigurierten Routern (Routing-Schleifen) endlos im Kreis laufen und das Internet verstopfen.
+   - **Schichten-Erkenntnis:** Da sich der `TTL`-Wert im IP-Header unterwegs verändert, muss jeder Router das Paket bis einschliesslich der **Internetschicht** entkapseln, die Ziel-IP nachschlagen, `TTL` um 1 verringern und das Paket für das nächste Teilnetz in einen neuen Ethernet-/WLAN-Header mit neuen MAC-Adressen kapseln. Um Ports oder Anwendungsdaten kümmert sich ein gewöhnlicher Router nicht.
+
+### Zu Beobachtung 2: UDP gegen TCP (`curl -4 -v http://www.example.com`)
+
+1. **Anzahl Pakete und drei Phasen:**
+   - Insgesamt meist **10 bis 12 Pakete** (statt 2 bei DNS über UDP):
+     1. **Verbindungsaufbau (Drei-Wege-Handschlag, 3 Pakete, 0 Byte Nutzdaten):**
+        - Client $\rightarrow$ Server: `[SYN]` (Verbindungswunsch + Start-Sequenznummer)
+        - Server $\rightarrow$ Client: `[SYN, ACK]` (Bestätigung + eigene Start-Sequenznummer)
+        - Client $\rightarrow$ Server: `[ACK]` (Bestätigung – Verbindung steht)
+     2. **Datenübertragung (ca. 4 Pakete):**
+        - Client $\rightarrow$ Server: `GET / HTTP/1.1` (`[PSH, ACK]`)
+        - Server $\rightarrow$ Client: `[ACK]` (reine Empfangsbestätigung, teils mit der Antwort zusammengefasst)
+        - Server $\rightarrow$ Client: `HTTP/1.1 200 OK (text/html)` (HTML-Seite; bei grösseren Antworten auf mehrere TCP-Segmente verteilt)
+        - Client $\rightarrow$ Server: `[ACK]` (Bestätigung, dass alle Bytes angekommen sind)
+     3. **Verbindungsabbau (3 bis 4 Pakete):**
+        - Gegenseitiges `[FIN, ACK]` und abschliessendes `[ACK]`.
+2. **Blick in den TCP-Header:**
+   - *Source Port*: zufälliger dynamischer Port des eigenen Geräts (meist zwischen `49152` und `65535`); *Destination Port*: **`80`** (Standardport für HTTP).
+   - Zusätzliche Felder gegenüber UDP: *Sequence Number* (zählt die gesendeten Bytes; Wireshark zeigt standardmässig leicht lesbare *relative* Nummern ab `0` bzw. `1`), *Acknowledgment Number* (meldet, ab welchem Byte als Nächstes Daten erwartet werden), *Flags* (`SYN`, `ACK`, `PSH`, `FIN`, `RST`) und *Window* (Empfangspuffergrösse zur Überlastkontrolle).
+3. **Wann TCP, wann UDP?**
+   - **TCP (zuverlässig, verbindungsorientiert):** Wenn kein einziges Byte fehlen oder vertauscht werden darf – Webseiten, E-Mail, Datei-Downloads, Programmcode, Banktransaktionen. Geht ein Paket verloren, bleibt die Bestätigung aus und TCP sendet es automatisch nochmals.
+   - **UDP (schnell, verbindungslos):**
+     - Bei winzigen Einzelabfragen wie **DNS**: Erst 3 Pakete zur Begrüssung und 4 zur Verabschiedung zu tauschen, um eine einzige Frage zu stellen, würde die Wartezeit verdreifachen; bleibt die Antwort aus, fragt das Programm einfach nochmals.
+     - Bei **Echtzeit-Übertragungen** (Videokonferenz, Telefonie, Online-Games): Ein um eine halbe Sekunde verspätet nachgeliefertes Einzelbild oder Tonfragment nützt live nichts mehr – lieber ein kurzes Ruckeln als ein Aufstauen der gesamten Übertragung.
+
+### Zu Beobachtung 3: HTTP gegen HTTPS (`curl -4 -v https://www.example.com`)
+
+- **Teil A (Klartext bei HTTP):**
+  - Im Anfragepaket stehen u.a. die angeforderte Unterseite (`GET / HTTP/1.1`), der Zielname (`Host: www.example.com`) und das Programm (`User-Agent: curl/...`). Im Antwortpaket steht der komplette HTML-Text (`<!doctype html>...<h1>Example Domain</h1>...`) unverschlüsselt.
+  - **Wer könnte mitlesen?** Jeder im selben ungesicherten WLAN, der Betreiber des WLAN-Routers, der Internetanbieter (ISP) sowie jeder Router-Betreiber entlang der gesamten Strecke bis zum Server.
+
+- **Teil B – Ausgefüllte Vergleichstabelle:**
+
+  | TCP/IP-Schicht | Zeile in Wireshark | Bei `http://` beobachtet | Bei `https://` beobachtet | Im Klartext lesbar? |
+  |---|---|---|---|---|
+  | **Netzzugang** | *Ethernet II* | Eigene MAC $\leftrightarrow$ Router-MAC | **Unverändert:** Eigene MAC $\leftrightarrow$ Router-MAC | **Ja** |
+  | **Internet** | *IPv4* | Eigene IP $\leftrightarrow$ Server-IP | **Unverändert:** Eigene IP $\leftrightarrow$ Server-IP | **Ja** |
+  | **Transport** | *TCP* | Eigener Port $\leftrightarrow$ Port `80` | **Fast identisch:** Eigener Port $\leftrightarrow$ Port **`443`** | **Ja** |
+  | **Anwendung** | *HTTP* bzw. *TLS* | `GET /`, `200 OK`, HTML-Quelltext | Nach TLS-Handshake nur **`Application Data`** (Zufallsbytes) | **Nein** *(verschlüsselt)* |
+
+  : {tbl-colwidths="[16,15,23,30,16]"}
+
+  *(Praxishinweis für Rückfragen in der Lektion: Im ersten TLS-Paket **`Client Hello`** steht im Feld «Extension: server_name» der Domainname `www.example.com` oft noch unverschlüsselt, damit ein Server mit mehreren Websites weiss, welches Zertifikat er vorzeigen muss. Der abgerufene Pfad, Passwörter, Cookies und der gesamte Seiteninhalt liegen aber vollständig verschlüsselt in `Application Data`.)*
+
+- **Kernfrage 2a (Warum dürfen untere Header nicht verschlüsselt sein?):**
+  - Analogie **Briefumschlag**: Den Briefinhalt darf man verschlüsseln, die Adresse auf dem Umschlag nicht – sonst kann die Post ihn nicht zustellen.
+  - Konkret: Der WLAN-Access-Point/Switch muss die **MAC-Adresse** lesen können; jeder Router unterwegs muss die **IP-Adresse** (und `TTL`) lesen können; das Betriebssystem auf dem Zielrechner (und dem eigenen Laptop) muss die **TCP-Ports** und Sequenznummern lesen können, um die Pakete in der richtigen Reihenfolge an den richtigen Prozess zu übergeben.
+
+- **Kernfrage 2b (Warum musste für HTTPS nichts darunter umgebaut werden?):**
+  - Wegen **Kapselung und Schnittstellen-Trennung**: Für TCP sind die Bytes aus der Anwendungsschicht blosse Nutzdaten (*Payload*). Ob darin unverschlüsselter ASCII-Text (`GET / ...`) oder mit TLS verschlüsselte Bytes stecken, spielt für TCP, IP und Ethernet keinerlei Rolle – sie transportieren jedes Byte-Muster genau gleich zuverlässig von Port zu Port bzw. von Computer zu Computer.
+
+### Zum Zusatzauftrag: `tracert`
+
+- `tracert` nutzt den `TTL`-Mechanismus gezielt aus: Es schickt zuerst `ping`-Pakete mit **`TTL = 1`**. Der **erste** Router (das Standardgateway) zählt auf `0` herunter, verwirft das Paket und schickt eine ICMP-Fehlermeldung `Time-to-live exceeded` an den Absender zurück – aus deren Absender-IP erfährt `tracert` die Adresse des 1. Routers. Danach schickt `tracert` Pakete mit **`TTL = 2`** (Antwort vom 2. Router), **`TTL = 3`** usw., bis schliesslich der Zielserver selbst mit `Echo (ping) reply` antwortet.
+
+\newpage
+
+## Kompakte Theorie-Sicherung: Die Protokolle der vier Schichten
+
+*(Kann als Grundlage für das Tafelbild / Lehrgespräch in Lektion 2 oder zur späteren Übernahme ins Skript verwendet werden.)*
+
+### 1. Netzzugangsschicht: Ethernet, WLAN und ARP
+
+- **Aufgabe:** Überträgt Datenpakete (*Frames*) über genau **eine Etappe** innerhalb desselben lokalen Netzes – z.B. vom Laptop bis zum eigenen WLAN-Router.
+- **Adressierung:** **MAC-Adresse** (48 Bit, meist als sechs Hexadezimalpaare geschrieben, z.B. `a4:5e:60:1b:2c:3d`), fest der Netzwerkkarte zugeordnet.
+- **Zusammenspiel mit der Internetschicht:** Kennt der Computer zwar die IP-Adresse der nächsten Station (z.B. des Standardgateways), aber deren MAC-Adresse noch nicht, fragt er im lokalen Netz per **ARP** (*Address Resolution Protocol*): «Wer hat diese IP-Adresse? Bitte nenne mir deine MAC-Adresse.»
+
+### 2. Internetschicht: IP und ICMP
+
+- **Aufgabe:** Vermittelt Datenpakete über beliebig viele Teilnetze und Router hinweg vom Absendercomputer zum Zielcomputer (**Routing**).
+- **Internet Protocol (`IPv4` / `IPv6`):**
+  - Adressiert Quelle und Ziel weltweit über **IP-Adressen** (32 Bit bei IPv4, z.B. `93.184.215.14`; 128 Bit bei IPv6).
+  - Arbeitet nach dem **Best-Effort-Prinzip** («nach bestem Bemühen»): IP garantiert weder, dass ein Paket ankommt, noch in welcher Reihenfolge mehrere Pakete eintreffen. Jedes Paket sucht seinen Weg unabhängig.
+  - Das Header-Feld **Time to Live (`TTL`)** wird bei jedem Router um `1` verringert und schützt vor endlosen Routing-Schleifen.
+- **Internet Control Message Protocol (`ICMP`):** Hilfsprotokoll der Internetschicht für Status- und Fehlermeldungen (Erreichbarkeitsprüfung mit `ping`, Zeitüberschreitungsmeldungen für `tracert`). Benötigt keine Ports, da keine Anwendung adressiert wird.
+
+### 3. Transportschicht: UDP und TCP
+
+Die Transportschicht sorgt dafür, dass Daten auf einem Computer genau beim richtigen **Programm** (über **Portnummern** von `0` bis `65535`) ankommen. Sie bietet dafür zwei unterschiedliche Protokolle an:
+
+| Eigenschaft | **UDP** (*User Datagram Protocol*) | **TCP** (*Transmission Control Protocol*) |
+|---|---|---|
+| **Prinzip** | Verbindungslos («Briefkasten / Postkarte») | Verbindungsorientiert («Telefongespräch») |
+| **Verbindungsaufbau** | Keiner – sendet sofort | **Drei-Wege-Handschlag** (`SYN` $\rightarrow$ `SYN, ACK` $\rightarrow$ `ACK`) |
+| **Zuverlässigkeit** | Keine Empfangsbestätigung; verlorene Pakete fehlen | **Sequenznummern** und **Bestätigungen (`ACK`)**; Verlorenes wird automatisch neu gesendet |
+| **Reihenfolge** | Pakete können vertauscht eintreffen | Stellt die ursprüngliche Reihenfolge exakt wieder her |
+| **Aufwand / Tempo** | Sehr kleiner Header (8 Byte), keine Wartezeit | Grösserer Header (mind. 20 Byte), Zusatzpakete |
+| **Typischer Einsatz** | DNS, Videokonferenzen, Live-Streams, Online-Spiele, HTTP/3 (QUIC) | Web (HTTP/1.1, HTTP/2), E-Mail, Dateiübertragung |
+
+: {tbl-colwidths="[22,38,40]"}
+
+### 4. Anwendungsschicht: DNS, HTTP und HTTPS (mit TLS)
+
+- **DNS (*Domain Name System*, meist Port `53`):** Übersetzt menschenlesbare Domainnamen (`www.kbw.ch`) in IP-Adressen – das «Telefonbuch» des Internets.
+- **HTTP (*Hypertext Transfer Protocol*, Port `80`):** Regelt nach dem **Anfrage-Antwort-Prinzip** (*Request / Response*), wie ein Browser Dokumente von einem Webserver anfordert (`GET / ...`) und der Server mit einem Statuscode (`200 OK`, `404 Not Found`) samt Inhalt antwortet. Alle Angaben reisen im Klartext.
+- **HTTPS (*HTTP over TLS*, Port `443`):** Zwischen Transportschicht (TCP) und Anwendungsschicht (HTTP) schiebt sich **TLS** (*Transport Layer Security*):
+  1. **TLS-Handshake:** Mithilfe asymmetrischer Kryptografie und digitaler Zertifikate prüft der Computer die Echtheit des Servers und vereinbart einen geheimen Sitzungsschlüssel.
+  2. **Verschlüsselte Übertragung:** Anschliessend werden sämtliche HTTP-Anfragen und -Antworten symmetrisch verschlüsselt als `Application Data` übertragen. Die darunterliegenden Schichten (`TCP`, `IP`, `Ethernet`/`WLAN`) bleiben unverändert und unverschlüsselt, damit das Paket weiterhin durch das Internet zugestellt werden kann.
