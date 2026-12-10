@@ -33,6 +33,7 @@ format:
       \usepackage{fvextra}
       \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
       \renewcommand{\arraystretch}{1.3}
+      \newcommand{\lr}{\leftrightarrow}
       \RedeclareSectionCommand[beforeskip=1.2ex plus 0.4ex minus 0.2ex, afterskip=0.5ex]{section}
       \RedeclareSectionCommand[beforeskip=1.0ex plus 0.3ex minus 0.2ex, afterskip=0.3ex]{subsection}
     block-headings: true

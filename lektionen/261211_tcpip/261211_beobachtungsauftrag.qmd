@@ -8,85 +8,155 @@ date-format: "D. MMMM YYYY"
 
 ## Ausgangslage und Auftrag
 
-Am vergangenen Freitag haben Sie mit Wireshark eine DNS-Abfrage (`nslookup www.kbw.ch`) aufgezeichnet und gesehen, dass ein Datenpaket aus mehreren hintereinander liegenden *Headern* aufgebaut ist (**Kapselung**):
+Am vergangenen Freitag haben Sie mit Wireshark eine DNS-Abfrage
+(`nslookup www.kbw.ch`) aufgezeichnet und gesehen, dass ein Datenpaket
+aus mehreren hintereinander liegenden *Headern* aufgebaut ist
+(**Kapselung**):
 
-![Aufbau eines gekapselten Datenpakets im TCP/IP-Modell.](kapselung.svg){width=92%}
+![Aufbau eines gekapselten Datenpakets im
+TCP/IP-Modell.](kapselung.svg){width=92%}
 
-Bisher kennen Sie die Protokolle der vier Schichten – etwa `IP`, `UDP`, `TCP`, `HTTP` oder `HTTPS` – jedoch erst dem Namen nach. In dieser ersten Lektion untersuchen Sie in **drei kurzen Experimenten** an Ihrem eigenen Gerät, **welche konkrete Teilaufgabe jede Schicht löst**, weshalb es auf derselben Schicht unterschiedliche Protokolle gibt und warum sich einzelne Schichten austauschen lassen, ohne die übrigen zu verändern.
+Bisher kennen Sie die Protokolle der vier Schichten – etwa `IP`, `UDP`,
+`TCP`, `HTTP` oder `HTTPS` – jedoch erst dem Namen nach. In dieser
+ersten Lektion untersuchen Sie in **drei kurzen Experimenten** an Ihrem
+eigenen Gerät, **welche konkrete Teilaufgabe jede Schicht löst**,
+weshalb es auf derselben Schicht unterschiedliche Protokolle gibt und
+warum sich einzelne Schichten austauschen lassen, ohne die übrigen zu
+verändern.
 
 ::: {.callout-important}
 ## Arbeitsweise für die erste Lektion (45 Minuten)
 
-- Arbeiten Sie konzentriert allein oder zu zweit (jede Person führt die Messungen nach Möglichkeit am eigenen Laptop durch).
-- **Halten Sie Ihre Beobachtungen und Antworten schriftlich fest** (auf Papier oder digital). In der zweiten Lektion werten wir Ihre Ergebnisse gemeinsam aus und erarbeiten daraus die Funktionsweise der Netzwerkprotokolle.
-- Zeichnen Sie mit Wireshark ausschliesslich den Verkehr Ihres eigenen Geräts und nur während der jeweiligen Übung auf.
+- Arbeiten Sie konzentriert allein oder zu zweit (jede Person führt die
+  Messungen nach Möglichkeit am eigenen Laptop durch).
+- **Halten Sie Ihre Beobachtungen und Antworten schriftlich fest** (auf
+  Papier oder digital). In der zweiten Lektion werten wir Ihre
+  Ergebnisse gemeinsam aus und erarbeiten daraus die Funktionsweise der
+  Netzwerkprotokolle.
+- Zeichnen Sie mit Wireshark ausschliesslich den Verkehr Ihres eigenen
+  Geräts und nur während der jeweiligen Übung auf.
 :::
 
 ### Vorbereitung (ca. 3 Minuten)
 
-1. Schliessen Sie nicht benötigte Browser-Tabs und Programme mit laufendem Netzwerkverkehr, damit Ihre Aufzeichnungen übersichtlich bleiben.
-2. Starten Sie **Wireshark** und prüfen Sie unter *View → Name Resolution*, dass **Resolve Physical Addresses** ausgeschaltet ist (kein Häkchen), damit MAC-Adressen vollständig als Zahlen angezeigt werden.
-3. Öffnen Sie die **Eingabeaufforderung** (`Windows` + `R`, dann `cmd` eingeben). Ermitteln Sie wie am letzten Freitag mit `ipconfig /all` und `arp -a` die Angaben für Ihren aktiven Netzwerkadapter (denjenigen mit einem Eintrag bei *Standardgateway*) und halten Sie diese bereit:
-   - Eigene **MAC-Adresse** (*Physische Adresse*): `______________________`
+1. Schliessen Sie nicht benötigte Browser-Tabs und Programme mit
+   laufendem Netzwerkverkehr, damit Ihre Aufzeichnungen übersichtlich
+   bleiben.
+2. Starten Sie **Wireshark** und prüfen Sie unter *View → Name
+   Resolution*, dass **Resolve Physical Addresses** ausgeschaltet ist
+   (kein Häkchen), damit MAC-Adressen vollständig als Zahlen angezeigt
+   werden.
+3. Öffnen Sie die **Eingabeaufforderung** (`Windows` + `R`, dann `cmd`
+   eingeben). Ermitteln Sie wie am letzten Freitag mit `ipconfig /all`
+   und `arp -a` die Angaben für Ihren aktiven Netzwerkadapter
+   (denjenigen mit einem Eintrag bei *Standardgateway*) und halten Sie
+   diese bereit:
+   - Eigene **MAC-Adresse** (*Physische Adresse*):
+     `______________________`
    - Eigene **IPv4-Adresse**: `______________________`
-   - **IPv4-** und **MAC-Adresse** des Standardgateways: `______________________`
+   - **IPv4-** und **MAC-Adresse** des Standardgateways:
+     `______________________`
 
 ## Beobachtung 1: Wie weit reicht die Internetschicht? (`ping`)
 
 *(Richtzeit: ca. 10 Minuten)*
 
-Wenn man prüfen will, ob ein anderer Computer im Netz überhaupt erreichbar ist, verwendet man den Befehl `ping`. Er schickt eine einfache Testnachricht («Bist du erreichbar?») an eine IP-Adresse; das Betriebssystem des Zielcomputers antwortet direkt («Ja, ich bin da.»). Dafür wird das Diagnoseprotokoll **ICMP** (*Internet Control Message Protocol*) genutzt, das direkt zur **Internetschicht** gehört.
+Wenn man prüfen will, ob ein anderer Computer im Netz überhaupt
+erreichbar ist, verwendet man den Befehl `ping`. Er schickt eine
+einfache Testnachricht («Bist du erreichbar?») an eine IP-Adresse; das
+Betriebssystem des Zielcomputers antwortet direkt («Ja, ich bin da.»).
+Dafür wird das Diagnoseprotokoll **ICMP** (*Internet Control Message
+Protocol*) genutzt, das direkt zur **Internetschicht** gehört.
 
 ### Durchführung
 
-1. Doppelklicken Sie in Wireshark auf Ihre aktive Schnittstelle (meist *WLAN* oder *Wi-Fi*), um die Aufzeichnung zu starten.
-2. Geben Sie in der Eingabeaufforderung folgenden Befehl ein (`-4` erzwingt IPv4, `-n 2` sendet genau zwei Testpakete):
+1. Doppelklicken Sie in Wireshark auf Ihre aktive Schnittstelle (meist
+   *WLAN* oder *Wi-Fi*), um die Aufzeichnung zu starten.
+2. Geben Sie in der Eingabeaufforderung folgenden Befehl ein (`-4`
+   erzwingt IPv4, `-n 2` sendet genau zwei Testpakete):
 
    ```text
    ping -4 -n 2 www.example.com
    ```
 
-   Notieren Sie die in der ersten Ausgabezeile in eckigen Klammern angezeigte IPv4-Adresse von `www.example.com`: `_____________________`
+   Notieren Sie die in der ersten Ausgabezeile in eckigen Klammern
+   angezeigte IPv4-Adresse von `www.example.com`:
+   `_____________________`
 3. Beenden Sie die Aufzeichnung in Wireshark (rotes Quadrat).
-4. Geben Sie in der Filterzeile `icmp` ein und bestätigen Sie mit der Eingabetaste.
+4. Geben Sie in der Filterzeile `icmp` ein und bestätigen Sie mit der
+   Eingabetaste.
 
 ::: {.callout-tip}
-**Falls «Zeitüberschreitung der Anforderung» erscheint:** Manche Netzwerke blockieren `ping`-Antworten aus dem Internet. Führen Sie in diesem Fall zusätzlich `ping -4 -n 2 <IP-Adresse Ihres Standardgateways>` aus. Ihr gesendetes Anfragepaket an `www.example.com` sehen Sie in Wireshark trotzdem.
+**Falls «Zeitüberschreitung der Anforderung» erscheint:** Manche
+Netzwerke blockieren `ping`-Antworten aus dem Internet. Führen Sie in
+diesem Fall zusätzlich `ping -4 -n 2 <IP-Adresse Ihres
+Standardgateways>` aus. Ihr gesendetes Anfragepaket an `www.example.com`
+sehen Sie in Wireshark trotzdem.
 :::
 
 ### Aufgaben zu Beobachtung 1
 
-1. **Schichten im Paket vergleichen:** Klicken Sie ein Anfragepaket (`Echo (ping) request`) an und betrachten Sie den Bereich *Paketdetails*. Welche Zeilen (Header) stehen dort untereinander? Welche Schichten des TCP/IP-Modells sind vorhanden – und welche aus der DNS-Übung bekannten Schichten **fehlen** hier komplett?
+1. **Schichten im Paket vergleichen:** Klicken Sie ein Anfragepaket
+   (`Echo (ping) request`) an und betrachten Sie den Bereich
+   *Paketdetails*. Welche Zeilen (Header) stehen dort untereinander?
+   Welche Schichten des TCP/IP-Modells sind vorhanden – und welche aus
+   der DNS-Übung bekannten Schichten **fehlen** hier komplett?
 
-2. **Warum keine Ports?** Überlegen Sie ausgehend von der Aufgabe der Transportschicht: Warum kommt ein `ping`-Paket ganz ohne Portnummern aus?
+2. **Warum keine Ports?** Überlegen Sie ausgehend von der Aufgabe der
+   Transportschicht: Warum kommt ein `ping`-Paket ganz ohne Portnummern
+   aus?
 
-3. **Stationen unterwegs zählen (*Time to Live*):** Jedes IP-Paket erhält vom Absender im IP-Header ein Feld namens **Time to Live** (`TTL`), meist mit dem Startwert `64`, `128` oder `255`. Jeder Router, der das Paket auf dem Weg weiterleitet, zieht von diesem Zähler `1` ab. Erreicht der Wert `0`, verwirft der Router das Paket.
-   - Klappen Sie *Internet Protocol Version 4* zuerst bei Ihrem gesendeten `request`-Paket und danach beim empfangenen `reply`-Paket auf. Notieren Sie beide `TTL`-Werte:
+3. **Stationen unterwegs zählen (*Time to Live*):** Jedes IP-Paket
+   erhält vom Absender im IP-Header ein Feld namens **Time to Live**
+   (`TTL`), meist mit dem Startwert `64`, `128` oder `255`. Jeder
+   Router, der das Paket auf dem Weg weiterleitet, zieht von diesem
+   Zähler `1` ab. Erreicht der Wert `0`, verwirft der Router das Paket.
+   - Klappen Sie *Internet Protocol Version 4* zuerst bei Ihrem
+     gesendeten `request`-Paket und danach beim empfangenen
+     `reply`-Paket auf. Notieren Sie beide `TTL`-Werte:
      - `TTL` beim Absenden (*request*): `_______`
      - `TTL` beim Eintreffen (*reply*): `_______`
-   - Webserver starten fast immer mit `TTL = 64` (oder `255`). Schätzen Sie ab, über wie viele Router das Antwortpaket auf dem Rückweg zu Ihnen gelaufen ist.
-   - Welches Problem im Internet verhindert dieser Zähler? Und was verrät die Tatsache, dass sich `TTL` unterwegs ändert, darüber, **bis zu welcher Schicht** ein Router ein Paket auspackt und bearbeitet?
+   - Webserver starten fast immer mit `TTL = 64` (oder `255`). Schätzen
+     Sie ab, über wie viele Router das Antwortpaket auf dem Rückweg zu
+     Ihnen gelaufen ist.
+   - Welches Problem im Internet verhindert dieser Zähler? Und was
+     verrät die Tatsache, dass sich `TTL` unterwegs ändert, darüber,
+     **bis zu welcher Schicht** ein Router ein Paket auspackt und
+     bearbeitet?
 
 ## Beobachtung 2: Zwei Arten des Transports – UDP gegen TCP
 
 *(Richtzeit: ca. 15 Minuten)*
 
-Bei der DNS-Anfrage vom letzten Freitag verwendete Ihr Computer auf der Transportschicht das Protokoll **UDP** (*User Datagram Protocol*): Es ging **ein** einzelnes Anfragepaket hinaus und es kam **ein** einzelnes Antwortpaket zurück – insgesamt zwei Pakete, ohne Voranmeldung und ohne Empfangsbestätigung.
+Bei der DNS-Anfrage vom letzten Freitag verwendete Ihr Computer auf der
+Transportschicht das Protokoll **UDP** (*User Datagram Protocol*): Es
+ging **ein** einzelnes Anfragepaket hinaus und es kam **ein** einzelnes
+Antwortpaket zurück – insgesamt zwei Pakete, ohne Voranmeldung und ohne
+Empfangsbestätigung.
 
-Beim Abruf einer Webseite kommt hingegen fast immer **TCP** (*Transmission Control Protocol*) zum Einsatz. Damit nicht wie im Webbrowser dutzende Hintergrundverbindungen gleichzeitig entstehen, rufen wir die Beispielseite `www.example.com` gezielt mit dem Kommandozeilenprogramm `curl` ab.
+Beim Abruf einer Webseite kommt hingegen fast immer **TCP**
+(*Transmission Control Protocol*) zum Einsatz. Damit nicht wie im
+Webbrowser dutzende Hintergrundverbindungen gleichzeitig entstehen,
+rufen wir die Beispielseite `www.example.com` gezielt mit dem
+Kommandozeilenprogramm `curl` ab.
 
 ### Durchführung
 
-1. Starten Sie in Wireshark eine neue Aufzeichnung (*Continue without Saving*).
-2. Führen Sie in der Eingabeaufforderung folgenden Befehl aus (`-4` erzwingt IPv4; `-v` gibt zusätzliche Verbindungsdetails aus):
+1. Starten Sie in Wireshark eine neue Aufzeichnung (*Continue without
+   Saving*).
+2. Führen Sie in der Eingabeaufforderung folgenden Befehl aus (`-4`
+   erzwingt IPv4; `-v` gibt zusätzliche Verbindungsdetails aus):
 
    ```text
    curl -4 -v http://www.example.com
    ```
 
-   Suchen Sie ganz oben in der Textausgabe von `curl` die Zeile `* Connected to www.example.com (...) port 80` und notieren Sie die dort in Klammern genannte IPv4-Adresse: `_____________________`
+   Suchen Sie ganz oben in der Textausgabe von `curl` die Zeile
+   `* Connected to www.example.com (...) port 80` und notieren Sie die
+   dort in Klammern genannte IPv4-Adresse: `_____________________`
 3. Beenden Sie die Aufzeichnung in Wireshark.
-4. Filtern Sie in Wireshark genau auf diese Verbindung (ersetzen Sie `<IP>` durch die soeben notierte Adresse):
+4. Filtern Sie in Wireshark genau auf diese Verbindung (ersetzen Sie
+   `<IP>` durch die soeben notierte Adresse):
 
    ```text
    ip.addr == <IP> && tcp.port == 80
@@ -97,51 +167,91 @@ Beim Abruf einer Webseite kommt hingegen fast immer **TCP** (*Transmission Contr
 ::: {.callout-note}
 ## Lesehilfe für die Spalte *Info* bei TCP-Paketen
 
-In eckigen Klammern zeigt Wireshark sogenannte *Steuerzeichen* (Flags) des TCP-Headers an:
+In eckigen Klammern zeigt Wireshark sogenannte *Steuerzeichen* (Flags)
+des TCP-Headers an:
 
-- **`[SYN]`** (*synchronize*): «Ich möchte eine Verbindung eröffnen und meine Pakete ab Nummer … zählen.»
-- **`[ACK]`** (*acknowledge*): «Ich bestätige den Empfang deiner bisherigen Daten.»
-- **`[PSH, ACK]`** (*push*): Paket enthält eigentliche Nutzdaten für die Anwendungsschicht (und bestätigt zugleich Empfangenes).
-- **`[FIN, ACK]`** (*finish*): «Ich bin fertig und möchte die Verbindung beenden.»
+- **`[SYN]`** (*synchronize*): «Ich möchte eine Verbindung eröffnen und
+  meine Pakete ab Nummer … zählen.»
+- **`[ACK]`** (*acknowledge*): «Ich bestätige den Empfang deiner
+  bisherigen Daten.»
+- **`[PSH, ACK]`** (*push*): Paket enthält eigentliche Nutzdaten für die
+  Anwendungsschicht (und bestätigt zugleich Empfangenes).
+- **`[FIN, ACK]`** (*finish*): «Ich bin fertig und möchte die Verbindung
+  beenden.»
 :::
 
-1. **Ablauf in drei Phasen gliedern:** Wie viele Pakete wurden für diesen **einen** Webseitenabruf insgesamt übertragen? Betrachten Sie die Paketliste von oben nach unten (Spalten *Source*, *Destination*, *Protocol* und *Info*) und beschreiben Sie kurz, was in den drei Phasen geschieht:
-   - **Phase 1 – Vor der eigentlichen Anfrage** (die ersten drei Pakete): Wer schickt wem welche Steuerzeichen? Werden hier schon Webseitendaten übertragen?
-   - **Phase 2 – Datenübertragung** (die mittleren Pakete, darunter `HTTP`): Welche Pakete transportieren Inhalt, und wie reagiert die Gegenstelle jeweils darauf?
-   - **Phase 3 – Nach der Antwort** (die letzten Pakete): Wie endet das Gespräch?
+1. **Ablauf in drei Phasen gliedern:** Wie viele Pakete wurden für
+   diesen **einen** Webseitenabruf insgesamt übertragen? Betrachten Sie
+   die Paketliste von oben nach unten (Spalten *Source*, *Destination*,
+   *Protocol* und *Info*) und beschreiben Sie kurz, was in den drei
+   Phasen geschieht:
+   - **Phase 1 – Vor der eigentlichen Anfrage** (die ersten drei
+     Pakete): Wer schickt wem welche Steuerzeichen? Werden hier schon
+     Webseitendaten übertragen?
+   - **Phase 2 – Datenübertragung** (die mittleren Pakete, darunter
+     `HTTP`): Welche Pakete transportieren Inhalt, und wie reagiert die
+     Gegenstelle jeweils darauf?
+   - **Phase 3 – Nach der Antwort** (die letzten Pakete): Wie endet das
+     Gespräch?
 
-2. **Blick in den TCP-Header:** Klappen Sie bei zwei aufeinanderfolgenden Paketen *Transmission Control Protocol* auf. Notieren Sie:
-   - Ihren lokalen Port (*Source Port* beim Senden) und den Port des Webservers (*Destination Port*): `_________` bzw. `_________`
-   - Welche zusätzlichen Verwaltungsangaben (neben den Ports) führt TCP im Header mit, die es bei UDP am letzten Freitag **nicht** gab? (Achten Sie besonders auf *Sequence Number* und *Acknowledgment Number*.)
+2. **Blick in den TCP-Header:** Klappen Sie bei zwei
+   aufeinanderfolgenden Paketen *Transmission Control Protocol* auf.
+   Notieren Sie:
+   - Ihren lokalen Port (*Source Port* beim Senden) und den Port des
+     Webservers (*Destination Port*): `_________` bzw. `_________`
+   - Welche zusätzlichen Verwaltungsangaben (neben den Ports) führt TCP
+     im Header mit, die es bei UDP am letzten Freitag **nicht** gab?
+     (Achten Sie besonders auf *Sequence Number* und *Acknowledgment
+     Number*.)
 
-3. **Vergleich UDP und TCP:** Überlegen Sie und formulieren Sie eine begründete Vermutung:
-   - Welchen Gewinn bringt der deutliche Mehraufwand von TCP (Begrüssung, Nummerierung, Bestätigungen, Verabschiedung) gegenüber UDP, wenn man eine grosse Datei oder Webseite überträgt?
-   - In welchen Situationen (denken Sie z.B. an DNS oder an eine Live-Videoübertragung) ist umgekehrt das schlanke UDP im Vorteil?
+3. **Vergleich UDP und TCP:** Überlegen Sie und formulieren Sie eine
+   begründete Vermutung:
+   - Welchen Gewinn bringt der deutliche Mehraufwand von TCP
+     (Begrüssung, Nummerierung, Bestätigungen, Verabschiedung) gegenüber
+     UDP, wenn man eine grosse Datei oder Webseite überträgt?
+   - In welchen Situationen (denken Sie z.B. an DNS oder an eine
+     Live-Videoübertragung) ist umgekehrt das schlanke UDP im Vorteil?
 
 ## Beobachtung 3: HTTP gegen HTTPS – und warum Schichten unabhängig sind
 
 *(Richtzeit: ca. 15 Minuten)*
 
-In Beobachtung 2 haben Sie die Adresse mit `http://` aufgerufen. Im Alltag verwenden fast alle Websites stattdessen `https://` (*Hypertext Transfer Protocol Secure*). Wir vergleichen nun an **demselben Server** (`www.example.com`), was sich im Datenpaket ändert – und was gleich bleibt.
+In Beobachtung 2 haben Sie die Adresse mit `http://` aufgerufen. Im
+Alltag verwenden fast alle Websites stattdessen `https://` (*Hypertext
+Transfer Protocol Secure*). Wir vergleichen nun an **demselben Server**
+(`www.example.com`), was sich im Datenpaket ändert – und was gleich
+bleibt.
 
 ### Teil A: Was steht im unverschlüsselten HTTP-Paket?
 
-Bleiben Sie zunächst noch bei Ihrer Aufzeichnung aus **Beobachtung 2** (`tcp.port == 80`):
+Bleiben Sie zunächst noch bei Ihrer Aufzeichnung aus **Beobachtung 2**
+(`tcp.port == 80`):
 
-1. Klicken Sie in der Paketliste auf das Paket mit `GET / HTTP/1.1` (Protokoll `HTTP`) und klappen Sie in den *Paketdetails* die Zeile *Hypertext Transfer Protocol* auf. Betrachten Sie rechts im Bereich *Paketbytes* den Text.
-2. Klicken Sie danach auf das Antwortpaket `HTTP/1.1 200 OK (text/html)` und klappen Sie *Hypertext Transfer Protocol* sowie *Line-based text data: text/html* auf.
-3. **Notieren Sie:** Welche Informationen über Ihre Anfrage (z.B. aufgerufene Seite, verwendetes Programm) und über die Antwort des Servers sind im Paket im **Klartext** lesbar? Wer könnte diese Angaben unterwegs mitlesen, wenn Sie statt einer Beispielseite ein Passwort auf einer `http://`-Seite eingeben würden?
+1. Klicken Sie in der Paketliste auf das Paket mit `GET / HTTP/1.1`
+   (Protokoll `HTTP`) und klappen Sie in den *Paketdetails* die Zeile
+   *Hypertext Transfer Protocol* auf. Betrachten Sie rechts im Bereich
+   *Paketbytes* den Text.
+2. Klicken Sie danach auf das Antwortpaket `HTTP/1.1 200 OK (text/html)`
+   und klappen Sie *Hypertext Transfer Protocol* sowie *Line-based text
+   data: text/html* auf.
+3. **Notieren Sie:** Welche Informationen über Ihre Anfrage (z.B.
+   aufgerufene Seite, verwendetes Programm) und über die Antwort des
+   Servers sind im Paket im **Klartext** lesbar? Wer könnte diese
+   Angaben unterwegs mitlesen, wenn Sie statt einer Beispielseite ein
+   Passwort auf einer `http://`-Seite eingeben würden?
 
 ### Teil B: Derselbe Abruf über `https://`
 
-1. Starten Sie in Wireshark eine neue Aufzeichnung (*Continue without Saving*).
+1. Starten Sie in Wireshark eine neue Aufzeichnung (*Continue without
+   Saving*).
 2. Rufen Sie nun dieselbe Seite verschlüsselt über `https://` ab:
 
    ```text
    curl -4 -v https://www.example.com
    ```
 
-   Notieren Sie wieder aus der Zeile `* Connected to www.example.com (...) port 443` die verwendete IPv4-Adresse: `_____________________`
+   Notieren Sie wieder aus der Zeile `* Connected to www.example.com
+   (...) port 443` die verwendete IPv4-Adresse: `_____________________`
 3. Beenden Sie die Aufzeichnung und filtern Sie in Wireshark mit:
 
    ```text
@@ -156,36 +266,68 @@ dem Protokoll **`TLSv1.2`** oder **`TLSv1.3`** (*Transport Layer
 Security*). In diesen Paketen (`Client Hello`, `Server Hello`,
 Zertifikat) einigen sich Ihr Computer und der Server mithilfe
 asymmetrischer Kryptografie – ähnlich wie bei RSA (vgl. Skript, Kapitel
-30 Die RSA-Verschlüsselung) – auf einen
-gemeinsamen geheimen Sitzungsschlüssel. Erst danach wird die eigentliche
-HTTP-Anfrage und -Antwort übertragen: Sie steckt in den Paketen mit der
-Bezeichnung **`Application Data`**.
+30 Die RSA-Verschlüsselung) – auf einen gemeinsamen geheimen
+Sitzungsschlüssel. Erst danach wird die eigentliche HTTP-Anfrage und
+-Antwort übertragen: Sie steckt in den Paketen mit der Bezeichnung
+**`Application Data`**.
 :::
 
 ### Aufgaben zu Beobachtung 3
 
-1. **Schichtenvergleich:** Klicken Sie in der HTTPS-Aufzeichnung auf ein Paket mit der Info **`Application Data`** und vergleichen Sie seine vier Schichten mit dem `HTTP`-Paket aus Teil A. Vervollständigen Sie die Tabelle:
+1. **Schichtenvergleich:** Klicken Sie in der HTTPS-Aufzeichnung auf ein
+   Paket mit der Info **`Application Data`** und vergleichen Sie seine
+   vier Schichten mit dem `HTTP`-Paket aus Teil A. Vervollständigen Sie
+   die Tabelle:
 
-   | TCP/IP-Schicht | Zeile in Wireshark | Bei `http://` beobachtet | Bei `https://` beobachtet | Im Klartext lesbar? |
-   |---|---|---|---|---|
-   | **Netzzugang** | *Ethernet II* | Eigene MAC $\leftrightarrow$ Router-MAC | | Ja / Nein |
-   | **Internet** | *IPv4* | Eigene IP $\leftrightarrow$ Server-IP | | Ja / Nein |
-   | **Transport** | *TCP* | Eigener Port $\leftrightarrow$ Port `80` | | Ja / Nein |
-   | **Anwendung** | *HTTP* bzw. *TLS* | `GET /`, HTML-Quelltext | | Ja / Nein |
++----------------+-----------+------------+------------+-----------+
+| TCP/IP-Schicht | Zeile in  | Bei        | Bei        | Im        |
+|                | Wireshark | `http://`  | `https://` | Klartext  |
+|                |           | beobachtet | beobachtet | lesbar?   |
++================+===========+============+============+===========+
+| **Netzzugang** | *Ethernet | Eigene MAC |            | Ja / Nein |
+|                | II*       | $\lr$      |            |           |
+|                |           | Router-MAC |            |           |
++----------------+-----------+------------+------------+-----------+
+| **Internet**   | *IPv4*    | Eigene IP  |            | Ja / Nein |
+|                |           | $\lr$      |            |           |
+|                |           | Server-IP  |            |           |
++----------------+-----------+------------+------------+-----------+
+| **Transport**  | *TCP*     | Eigener    |            | Ja / Nein |
+|                |           | Port $\lr$ |            |           |
+|                |           | Port `80`  |            |           |
++----------------+-----------+------------+------------+-----------+
+| **Anwendung**  | *HTTP* /  | `GET /`,   |            | Ja / Nein |
+|                | *TLS*     | HTML-Text  |            |           |
++----------------+-----------+------------+------------+-----------+
 
-   : {tbl-colwidths="[16,15,24,29,16]"}
+: {tbl-colwidths="[16,15,24,29,16]"}
 
 2. **Zwei Kernfragen zum Schichtenmodell:**
-   - **a)** Warum **dürfen** bei `https://` weder die MAC-Adressen noch die IP-Adressen noch die TCP-Portnummern verschlüsselt sein? Überlegen Sie für jede dieser drei Schichten, welches Gerät oder welcher Teil des Betriebssystems diese Angaben lesen muss, damit das Paket überhaupt ankommt.
-   - **b)** Als das World Wide Web von `http://` auf `https://` umgestellt wurde, mussten weltweit weder Netzwerkkarten noch WLAN-Router noch das Internet-Protokoll `IP` oder `TCP` angepasst werden. Erklären Sie anhand Ihrer Tabelle und des Begriffs **Kapselung**, warum das Schichtenmodell genau dies ermöglicht.
+   - **a)** Warum **dürfen** bei `https://` weder die MAC-Adressen noch
+     die IP-Adressen noch die TCP-Portnummern verschlüsselt sein?
+     Überlegen Sie für jede dieser drei Schichten, welches Gerät oder
+     welcher Teil des Betriebssystems diese Angaben lesen muss, damit
+     das Paket überhaupt ankommt.
+   - **b)** Als das World Wide Web von `http://` auf `https://`
+     umgestellt wurde, mussten weltweit weder Netzwerkkarten noch
+     WLAN-Router noch das Internet-Protokoll `IP` oder `TCP` angepasst
+     werden. Erklären Sie anhand Ihrer Tabelle und des Begriffs
+     **Kapselung**, warum das Schichtenmodell genau dies ermöglicht.
 
 ---
 
 ## Zusatzauftrag (optional, falls Sie früher fertig sind)
 
-Wie findet der Befehl `tracert` eigentlich heraus, welche Router auf dem Weg zu einem Server liegen?
+Wie findet der Befehl `tracert` eigentlich heraus, welche Router auf dem
+Weg zu einem Server liegen?
 
 1. Starten Sie eine Aufzeichnung in Wireshark.
-2. Führen Sie in der Eingabeaufforderung `tracert -4 -d -h 6 www.example.com` aus (`-d` verzichtet auf langsame Namensauflösungen, `-h 6` untersucht nur die ersten sechs Etappen).
+2. Führen Sie in der Eingabeaufforderung `tracert -4 -d -h 6
+   www.example.com` aus (`-d` verzichtet auf langsame Namensauflösungen,
+   `-h 6` untersucht nur die ersten sechs Etappen).
 3. Stoppen Sie die Aufzeichnung und filtern Sie mit `icmp`.
-4. Prüfen Sie in den gesendeten `Echo (ping) request`-Paketen der Reihe nach das Feld *Time to Live* (`TTL`) im IPv4-Header und betrachten Sie die zugehörigen Antwortpakete (`Time-to-live exceeded`). Erklären Sie in zwei bis drei Sätzen den Trick, mit dem `tracert` aus dem `TTL`-Zähler aus Beobachtung 1 eine Routenkarte baut.
+4. Prüfen Sie in den gesendeten `Echo (ping) request`-Paketen der Reihe
+   nach das Feld *Time to Live* (`TTL`) im IPv4-Header und betrachten
+   Sie die zugehörigen Antwortpakete (`Time-to-live exceeded`). Erklären
+   Sie in zwei bis drei Sätzen den Trick, mit dem `tracert` aus dem
+   `TTL`-Zähler aus Beobachtung 1 eine Routenkarte baut.

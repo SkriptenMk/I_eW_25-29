@@ -34,7 +34,8 @@ __pycache__/
 venv/
 .python-version
 
-# ── LaTeX (PDF-Build-Artefakte) ─────────────────────────
+# ── LaTeX & gerenderte PDFs ─────────────────────────────
+*.pdf
 *.aux
 *.log
 *.toc
