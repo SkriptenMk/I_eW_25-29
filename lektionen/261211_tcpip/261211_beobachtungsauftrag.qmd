@@ -331,3 +331,4 @@ Weg zu einem Server liegen?
    Sie die zugehörigen Antwortpakete (`Time-to-live exceeded`). Erklären
    Sie in zwei bis drei Sätzen den Trick, mit dem `tracert` aus dem
    `TTL`-Zähler aus Beobachtung 1 eine Routenkarte baut.
+   
