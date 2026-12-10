@@ -151,7 +151,15 @@ Bleiben Sie zunächst noch bei Ihrer Aufzeichnung aus **Beobachtung 2** (`tcp.po
 ::: {.callout-note}
 ## Was Sie bei HTTPS in der Paketliste sehen
 
-Direkt nach den drei TCP-Begrüssungspaketen folgen mehrere Pakete mit dem Protokoll **`TLSv1.2`** oder **`TLSv1.3`** (*Transport Layer Security*). In diesen Paketen (`Client Hello`, `Server Hello`, Zertifikat) einigen sich Ihr Computer und der Server mithilfe asymmetrischer Kryptografie – ähnlich wie Sie es bei RSA kennengelernt haben – auf einen gemeinsamen geheimen Sitzungsschlüssel. Erst danach wird die eigentliche HTTP-Anfrage und -Antwort übertragen: Sie steckt in den Paketen mit der Bezeichnung **`Application Data`**.
+Direkt nach den drei TCP-Begrüssungspaketen folgen mehrere Pakete mit
+dem Protokoll **`TLSv1.2`** oder **`TLSv1.3`** (*Transport Layer
+Security*). In diesen Paketen (`Client Hello`, `Server Hello`,
+Zertifikat) einigen sich Ihr Computer und der Server mithilfe
+asymmetrischer Kryptografie – ähnlich wie bei RSA (vgl. Skript, Kapitel
+30 Die RSA-Verschlüsselung) – auf einen
+gemeinsamen geheimen Sitzungsschlüssel. Erst danach wird die eigentliche
+HTTP-Anfrage und -Antwort übertragen: Sie steckt in den Paketen mit der
+Bezeichnung **`Application Data`**.
 :::
 
 ### Aufgaben zu Beobachtung 3
