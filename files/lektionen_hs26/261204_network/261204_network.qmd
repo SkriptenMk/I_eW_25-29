@@ -302,6 +302,8 @@ lassen:
 | IPv6-Adresse | bis zu acht Gruppen von Hexadezimalziffern, getrennt durch Doppelpunkte; `::` kürzt Gruppen aus Nullen ab | `fe80::1c2d:3e4f:5a6b:7c8d` |
 | MAC-Adresse | sechs Paare von Hexadezimalziffern | `A4-5E-60-1B-2C-3D` |
 
+: {tbl-colwidths="[18,40,42]"}
+
 Achten Sie auf folgende Besonderheiten:
 
 - **Gleiche MAC-Adresse, andere Schreibweise:** Windows trennt die
