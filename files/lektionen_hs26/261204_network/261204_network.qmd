@@ -1,7 +1,7 @@
 # Computernetzwerke {#sec-netzwerke}
 
 Wenn wir heute einen Computer einschalten, erwarten wir, dass er online
--\ d.h. mit einem Netzwerk verbunden, ist. Für viele alltägliche
+-\ d.h. mit einem Netzwerk verbunden - ist. Für viele alltägliche
 Arbeiten am Computer ist das gar eine Voraussetzung. Unter diesem
 Gesichtspunkt lohnt es sich, sich einen Überblick darüber zu
 verschaffen, welche Programme im aktuellen Zustand des Computers gerade
@@ -10,7 +10,9 @@ auf ein externes Computernetzwerk zugreifen.
 ## Der Ressourcenmonitor
 
 Windows bringt mit dem *Ressourcenmonitor* ein Werkzeug mit, das zeigt,
-welche Programme gerade mit welchen anderen Computern verbunden sind.
+welche Programme mit einem über ein Netzwerk erreichbaren Computer Daten
+austauschen.
+
 Der Ressourcenmonitor lässt sich auf verschiedene Arten starten:
 
 - **Über die Suche:** Drücken Sie die Windows-Taste, tippen Sie
@@ -56,10 +58,10 @@ Gegenstelle an.
 
 **TCP-Verbindungen** zeigt die bestehenden Verbindungen im Detail:
 
-- *Lokale Adresse* und *Lokaler Port* beschreiben das Ende der
+- *Lokale Adresse* und *Lokaler Port* beschreiben den Zugangspunkt der
   Verbindung auf dem eigenen Computer.
-- *Remoteadresse* und *Remoteport* beschreiben das Ende der Verbindung
-  auf dem anderen Computer.
+- *Remoteadresse* und *Remoteport* beschreiben den Zugangspunkt der Verbindung
+  auf dem entfernten Computer.
 - *Paketverlust (%)* gibt an, wie viele Datenpakete unterwegs verloren
   gegangen sind.
 - *Latenz (ms)* gibt an, wie lange ein Paket bis zur Gegenstelle und
@@ -106,7 +108,7 @@ Jede dieser Angaben wirft eine eigene Frage auf:
 | Beobachtung | Frage |
 |---|---|
 | Programm `msedge.exe` und Name der Gegenstelle | Was will das Programm, und wie wird aus einem Namen eine Adresse? |
-| Lokaler Port und Remoteport | Wie weiss der Computer, welcher Tab welche Antwort erhalten soll? |
+| Lokaler Port und Remoteport | Wie weiss der Computer, welche Antwort für welchen Tab bestimmt ist? |
 | Remoteadresse | Wie findet ein Paket den Weg zu dieser Adresse? |
 | *nicht sichtbar* | Wie gelangt ein Paket überhaupt vom Computer bis zum Router? |
 
@@ -137,7 +139,7 @@ Adresse reicht:
 - Die **MAC-Adresse** bezeichnet ein Gerät im lokalen Netz.
 
 Legt man die Fragen in dieser Reihenfolge übereinander, erhält man ein
-**Schichtenmodell**. Ein Schichtenmodell zerlegt die komplexe Aufgabe,
+**Schichtenmodell**. Das Schichtenmodell zerlegt die komplexe Aufgabe,
 Daten von einem Programm auf einem Computer zu einem Programm auf einem
 anderen Computer zu übertragen, in überschaubare Teilaufgaben. Jede
 Teilaufgabe wird von einer eigenen Schicht übernommen. Dabei gelten
@@ -168,6 +170,8 @@ Protocol* (IP). Das TCP/IP-Modell umfasst vier Schichten:
 | Transport | An welches Programm? | TCP, UDP, Ports |
 | Internet | An welchen Computer? | IP, IP-Adressen |
 | Netzzugang | An welches Gerät im lokalen Netz? | Ethernet, WLAN, MAC-Adressen |
+
+: {tbl-colwidths="[16,45,39]"}
 
 Beim Senden reicht jede Schicht die Daten an die darunterliegende
 weiter. Diese fügt ihre eigenen Angaben, insbesondere ihre Adresse, als
@@ -297,6 +301,8 @@ lassen:
 | IPv4-Adresse | vier Dezimalzahlen von 0 bis 255, getrennt durch Punkte | `192.168.1.23` |
 | IPv6-Adresse | bis zu acht Gruppen von Hexadezimalziffern, getrennt durch Doppelpunkte; `::` kürzt Gruppen aus Nullen ab | `fe80::1c2d:3e4f:5a6b:7c8d` |
 | MAC-Adresse | sechs Paare von Hexadezimalziffern | `A4-5E-60-1B-2C-3D` |
+
+: {tbl-colwidths="[18,40,42]"}
 
 Achten Sie auf folgende Besonderheiten:
 
