@@ -139,7 +139,7 @@ Adresse reicht:
 - Die **MAC-Adresse** bezeichnet ein Gerät im lokalen Netz.
 
 Legt man die Fragen in dieser Reihenfolge übereinander, erhält man ein
-**Schichtenmodell**. Ein Schichtenmodell zerlegt die komplexe Aufgabe,
+**Schichtenmodell**. Das Schichtenmodell zerlegt die komplexe Aufgabe,
 Daten von einem Programm auf einem Computer zu einem Programm auf einem
 anderen Computer zu übertragen, in überschaubare Teilaufgaben. Jede
 Teilaufgabe wird von einer eigenen Schicht übernommen. Dabei gelten
@@ -170,6 +170,8 @@ Protocol* (IP). Das TCP/IP-Modell umfasst vier Schichten:
 | Transport | An welches Programm? | TCP, UDP, Ports |
 | Internet | An welchen Computer? | IP, IP-Adressen |
 | Netzzugang | An welches Gerät im lokalen Netz? | Ethernet, WLAN, MAC-Adressen |
+
+: {tbl-colwidths="[16,45,39]"}
 
 Beim Senden reicht jede Schicht die Daten an die darunterliegende
 weiter. Diese fügt ihre eigenen Angaben, insbesondere ihre Adresse, als
