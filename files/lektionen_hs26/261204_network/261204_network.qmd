@@ -108,7 +108,7 @@ Jede dieser Angaben wirft eine eigene Frage auf:
 | Beobachtung | Frage |
 |---|---|
 | Programm `msedge.exe` und Name der Gegenstelle | Was will das Programm, und wie wird aus einem Namen eine Adresse? |
-| Lokaler Port und Remoteport | Wie weiss der Computer, welcher Tab welche Antwort erhalten soll? |
+| Lokaler Port und Remoteport | Wie weiss der Computer, welche Antwort für welchen Tab bestimmt ist? |
 | Remoteadresse | Wie findet ein Paket den Weg zu dieser Adresse? |
 | *nicht sichtbar* | Wie gelangt ein Paket überhaupt vom Computer bis zum Router? |
 
