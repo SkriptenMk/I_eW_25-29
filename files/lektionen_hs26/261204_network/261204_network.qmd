@@ -58,10 +58,10 @@ Gegenstelle an.
 
 **TCP-Verbindungen** zeigt die bestehenden Verbindungen im Detail:
 
-- *Lokale Adresse* und *Lokaler Port* beschreiben das Ende der
+- *Lokale Adresse* und *Lokaler Port* beschreiben den Zugangspunkt der
   Verbindung auf dem eigenen Computer.
-- *Remoteadresse* und *Remoteport* beschreiben das Ende der Verbindung
-  auf dem anderen Computer.
+- *Remoteadresse* und *Remoteport* beschreiben den Zugangspunkt der Verbindung
+  auf dem entfernten Computer.
 - *Paketverlust (%)* gibt an, wie viele Datenpakete unterwegs verloren
   gegangen sind.
 - *Latenz (ms)* gibt an, wie lange ein Paket bis zur Gegenstelle und
