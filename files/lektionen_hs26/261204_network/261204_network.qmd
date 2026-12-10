@@ -1,7 +1,7 @@
 # Computernetzwerke {#sec-netzwerke}
 
 Wenn wir heute einen Computer einschalten, erwarten wir, dass er online
--\ d.h. mit einem Netzwerk verbunden, ist. Für viele alltägliche
+-\ d.h. mit einem Netzwerk verbunden - ist. Für viele alltägliche
 Arbeiten am Computer ist das gar eine Voraussetzung. Unter diesem
 Gesichtspunkt lohnt es sich, sich einen Überblick darüber zu
 verschaffen, welche Programme im aktuellen Zustand des Computers gerade
@@ -10,7 +10,9 @@ auf ein externes Computernetzwerk zugreifen.
 ## Der Ressourcenmonitor
 
 Windows bringt mit dem *Ressourcenmonitor* ein Werkzeug mit, das zeigt,
-welche Programme gerade mit welchen anderen Computern verbunden sind.
+welche Programme mit einem über ein Netzwerk erreichbaren Computer Daten
+austauschen.
+
 Der Ressourcenmonitor lässt sich auf verschiedene Arten starten:
 
 - **Über die Suche:** Drücken Sie die Windows-Taste, tippen Sie
